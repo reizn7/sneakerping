@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}sneakerping · your size, every store, right now{% endblock %}</title>
+  <meta name="description" content="{% block description %}Live sneaker prices in your UK size across Myntra, Ajio, Flipkart, Nykaa, Amazon, Tata CLiQ, brand stores and boutiques, with who's actually selling.{% endblock %}">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="top">
+    <a class="logo" href="/">sneaker<b>ping</b></a>
+    <span class="tag">Your size · every store · right now</span>
+  </header>
+  <main>{% block main %}{% endblock %}</main>
+  <footer>
+    <p>Prices and stock are checked automatically{% if updated is not none %} (last check {{ updated }} min ago){% endif %}. Always confirm the price at checkout: bank offers and coupons can change it.</p>
+    <p>Some links may earn us a commission. It never changes the order of results or your price.</p>
+  </footer>
+</body>
+</html>

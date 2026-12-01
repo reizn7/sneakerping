@@ -1,0 +1,8 @@
+store,authorized,trustpilot_score,return_policy,typical_delivery_days,stock_type,confidence
+Myntra,Y,,,,in_hand,High
+Nykaa Fashion,Y,,,2-4,in_hand,High
+Ajio,Y,,,,in_hand,High
+Superkicks,Y,2.6,,,in_hand,High
+VegNonVeg,Y,,,,in_hand,High
+adidas,Y,,,,in_hand,High
+Crepdog Crew,N,2.4,No cancellation once sourced; 3-day return window,8-10 business days,sourced,Low

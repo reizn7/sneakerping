@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+{% block title %}{{ model.brand }} {{ model.name }}{% if size %} UK {{ size | uk }}{% endif %} price in India · every store · sneakerping{% endblock %}
+{% block description %}Live price of {{ model.brand }} {{ model.name }}{% if size %} in UK {{ size | uk }}{% endif %} across Indian stores, with seller type and the lowest price we've seen.{% endblock %}
+{% block main %}
+<nav class="crumbs"><a href="/">All shoes</a> › {{ model.brand }} {{ model.name }}</nav>
+<h1 class="page-title">{{ model.brand }} {{ model.name }}{% if size %} <span class="size-pill">UK {{ size | uk }}</span>{% endif %}</h1>
+
+<section class="sizes" aria-label="Pick your UK size">
+  <p class="label">{% if size %}Change size{% else %}Pick your UK size{% endif %}</p>
+  <div class="size-row">
+    {% for s in sizes %}
+    <a class="size{% if s.size_uk == size %} on{% endif %}{% if not s.stores %} none{% endif %}" href="?size={{ s.size_uk | uk }}">
+      <b>{{ s.size_uk | uk }}</b>
+      <small>{% if s.stores %}{{ s.low | inr }}{% else %}sold out{% endif %}</small>
+    </a>
+    {% else %}
+    <p class="muted">We haven't checked this shoe yet. Try again in a few minutes.</p>
+    {% endfor %}
+  </div>
+</section>
+
+{% if size %}
+<form class="pin-form" method="get" action="#">
+  <input type="hidden" name="size" value="{{ size | uk }}">
+  <label for="pin">Deliver to</label>
+  <input id="pin" name="pin" inputmode="numeric" pattern="[1-9][0-9]{5}" maxlength="6" placeholder="Your pincode" value="{{ pincode or '' }}">
+  <button type="submit">Check</button>
+  {% if pin_error %}<span class="flash err">{{ pin_error }}</span>{% endif %}
+  {% if pincode %}<span id="deliv-summary" class="muted">Checking delivery to {{ pincode }}{% if place %} ({{ place }}){% endif %}…</span>{% endif %}
+</form>
+
+<section class="summary">
+  {% if best_trusted %}
+  <div class="stat good" data-listing="{{ best_trusted.listing_id }}">
+    <span class="k">Best from a trusted seller</span>
+    <span class="v">{{ best_trusted.price | inr }}</span>
+    <span class="d">{{ best_trusted.store_name }} · {{ best_trusted.colour }} · {{ best_trusted.tier_text }}</span>
+    <span class="d deliv"></span>
+  </div>
+  {% endif %}
+  {% if best_any and best_any is not sameas best_trusted %}
+  <div class="stat warn" data-listing="{{ best_any.listing_id }}">
+    <span class="k">Cheapest overall</span>
+    <span class="v">{{ best_any.price | inr }}</span>
+    <span class="d">{{ best_any.store_name }} · {{ best_any.tier_text }}</span>
+    <span class="d deliv"></span>
+  </div>
+  {% endif %}
+  {% if lowest %}
+  <div class="stat">
+    <span class="k">Lowest we've seen</span>
+    <span class="v">{{ lowest.price | inr }}</span>
+    <span class="d">{{ lowest.store }}, {{ lowest.ts }} (tracking since {{ lowest.since }})</span>
+  </div>
+  {% endif %}
+  {% if not buyable %}
+  <div class="stat warn">
+    <span class="k">Right now</span>
+    <span class="v">Sold out</span>
+    <span class="d">No store has UK {{ size | uk }} in stock. Get an alert below.</span>
+  </div>
+  {% endif %}
+</section>
+
+{% if buyable %}
+<section>
+  <h2 class="section-title">In stock in UK {{ size | uk }} <span class="count">{{ buyable | length }}</span></h2>
+  <ol class="offers">
+    {% for o in buyable %}
+    <li class="offer tier-{{ o.tier }}" data-listing="{{ o.listing_id }}">
+      <div class="who">
+        <span class="store">{{ o.store_name }}</span>
+        <span class="colour">{{ o.colour }}</span>
+        <span class="badge {{ o.tier }}">{{ o.tier_text }}{% if o.seller and o.seller_label in ('third_party','reseller') %}: {{ o.seller }}{% endif %}</span>
+        {% if o.sourced %}<span class="badge caution">Ships after sourcing: {{ o.sourced }}</span>{% endif %}
+        {% if o.stock_left and o.stock_left <= 3 %}<span class="badge hot">Only {{ o.stock_left }} left</span>{% elif o.stock == 'low' %}<span class="badge hot">Few left</span>{% endif %}
+        {% if o.stale %}<span class="badge neutral">checked {{ o.age_min }} min ago</span>{% endif %}
+        <span class="badge deliv" hidden></span>
+      </div>
+      <div class="price">
+        <b>{{ o.price | inr }}</b>
+        {% if o.discount_pct %}<s>{{ o.mrp | inr }}</s> <em>{{ o.discount_pct }}% off</em>{% endif %}
+        {% if o.offer_price %}<small>{{ o.offer_price | inr }} with store coupon</small>{% endif %}
+      </div>
+      <a class="buy" href="/go/{{ o.listing_id }}?size={{ size | uk }}&p={{ o.price }}" rel="nofollow sponsored">Buy</a>
+    </li>
+    {% endfor %}
+  </ol>
+</section>
+{% endif %}
+
+{% if unpriced %}
+<details class="more">
+  <summary>In stock, price not checked yet ({{ unpriced | length }})</summary>
+  <ul class="plain">{% for o in unpriced %}<li><a href="/go/{{ o.listing_id }}?size={{ size | uk }}" rel="nofollow sponsored">{{ o.store_name }} · {{ o.colour }}</a></li>{% endfor %}</ul>
+</details>
+{% endif %}
+
+{% if sold_out %}
+<details class="more">
+  <summary>Sold out in UK {{ size | uk }} at {{ sold_out | length }} listing{{ 's' if sold_out | length != 1 }}</summary>
+  <ul class="plain">{% for o in sold_out %}<li>{{ o.store_name }} · {{ o.colour }}{% if o.price %} · was {{ o.price | inr }}{% endif %}</li>{% endfor %}</ul>
+</details>
+{% endif %}
+
+<section class="alert-box" id="alert">
+  <h2>Get pinged when UK {{ size | uk }} drops or restocks</h2>
+  {% if alert == 'ok' %}
+  <p class="flash ok">You're on the list. We'll message you as soon as it's buyable in UK {{ size | uk }} at your price.</p>
+  {% elif alert == 'contact' %}
+  <p class="flash err">Enter a WhatsApp number or an email so we can reach you.</p>
+  {% elif alert == 'optin' %}
+  <p class="flash err">Tick the box so we're allowed to message you on WhatsApp.</p>
+  {% endif %}
+  <form method="post" action="/alert">
+    <input type="hidden" name="model_id" value="{{ model.id }}">
+    <input type="hidden" name="size" value="{{ size | uk }}">
+    <label>Alert me below <span class="muted">(optional)</span>
+      <input name="target_price" inputmode="numeric" placeholder="{% if best_any %}{{ (best_any.price * 0.8) | round(-2) | int }}{% else %}5000{% endif %}">
+    </label>
+    <label>WhatsApp number
+      <input name="whatsapp" inputmode="tel" autocomplete="tel" placeholder="98765 43210">
+    </label>
+    <label class="check"><input type="checkbox" name="whatsapp_optin" value="1"> Message me on WhatsApp about this shoe</label>
+    <label>or email
+      <input name="email" type="email" autocomplete="email" placeholder="you@example.com">
+    </label>
+    <label class="check"><input type="checkbox" name="trusted_only" value="1" checked> Only brand stores and authorised retailers</label>
+    <button type="submit">Ping me</button>
+  </form>
+</section>
+{% if pincode %}
+<script>
+(function () {
+  const pin = {{ pincode | tojson }}, place = {{ (place or "") | tojson }}, url = "/delivery/{{ model.id }}?size={{ size | uk }}&pin=" + pin;
+  const summary = document.getElementById("deliv-summary");
+  function label(s) {
+    if (s.serviceable === true) return ["trusted", "Delivers to " + pin + (s.eta_text ? " · " + s.eta_text : "") + (s.fee ? " · ₹" + s.fee + " delivery" : "")];
+    if (s.serviceable === false) return ["hot", "Doesn't deliver to " + pin];
+    // Store can't confirm this pincode: show its own timing, or a short version of its note.
+    const short = (s.note || "").split(/[;.]/)[0];
+    return ["neutral", s.eta_text ? s.eta_text + " · not pincode-checked" : (short && short.length <= 60 ? short : "Check delivery on the store's page")];
+  }
+  function apply(status, retry) {
+    let yes = 0, no = 0, pending = false;
+    for (const [id, s] of Object.entries(status)) {
+      if (s.pending) pending = true;
+      if (s.serviceable === true) yes++;
+      if (s.serviceable === false) no++;
+      const [cls, text] = label(s);
+      document.querySelectorAll('[data-listing="' + id + '"]').forEach(function (el) {
+        const b = el.querySelector(".deliv");
+        if (!b) return;
+        b.hidden = false; b.textContent = text;
+        if (b.classList.contains("badge")) b.className = "badge deliv " + cls;
+        el.classList.toggle("undeliverable", s.serviceable === false);
+        if (s.serviceable === false && el.tagName === "LI") el.parentNode.appendChild(el);
+      });
+    }
+    summary.textContent = yes + " deliver to " + pin + (place ? " (" + place + ")" : "") + (no ? ", " + no + " don't" : "") + (pending ? " · still checking…" : "");
+    if (pending && retry) setTimeout(load.bind(null, false), 6000);
+  }
+  function load(retry) {
+    fetch(url).then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
+      .then(function (j) { apply(j.status, retry); })
+      .catch(function () { summary.textContent = "Couldn't check delivery right now"; });
+  }
+  load(true);
+})();
+</script>
+{% endif %}
+{% endif %}
+{% endblock %}

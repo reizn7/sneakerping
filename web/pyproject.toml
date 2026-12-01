@@ -1,0 +1,24 @@
+[project]
+name = "sneakerping-web"
+version = "0.1.0"
+description = "sneakerping website: live per-size sneaker prices across Indian stores"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.165.0",
+    "jinja2>=3.1.6",
+    "python-multipart>=0.0.34",
+    "sneakerping-scrapers",
+    "uvicorn[standard]>=0.55.0",
+]
+
+[tool.uv.sources]
+sneakerping-scrapers = { path = "../scrapers", editable = true }
+
+[dependency-groups]
+dev = [
+    "httpx>=0.29.0",
+    "pytest>=9.2.0",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]

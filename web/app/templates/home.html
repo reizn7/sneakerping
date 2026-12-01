@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block main %}
+<section class="hero">
+  <h1>Find your sneaker in your size, at the best price, from a seller you can trust</h1>
+  <p class="sub">We check 17 Indian stores for every UK size, so you don't have to refresh five apps.</p>
+</section>
+
+<section>
+  <h2 class="section-title">Pick a shoe</h2>
+  <div class="grid">
+    {% for m in models %}
+    {% set s = summaries.get(m.id) %}
+    <a class="card shoe-card" href="/s/{{ m.id }}">
+      <span class="brand">{{ m.brand }}</span>
+      <span class="name">{{ m.name }}</span>
+      {% if s %}
+      <span class="meta">from <b>{{ s.low | inr }}</b> · {{ s.stores }} store{{ 's' if s.stores != 1 }}</span>
+      {% else %}
+      <span class="meta muted">checking stores…</span>
+      {% endif %}
+    </a>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

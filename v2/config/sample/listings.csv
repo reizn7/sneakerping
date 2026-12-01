@@ -1,0 +1,9 @@
+listing_id,sku_id,store,url,fetch_method,affiliate_url,commission_pct,size_system
+sk-samba-og-wb,adidas-samba-og-white-black,Superkicks,https://www.superkicks.in/products/adidas-originals-samba-og-cloud-white-core-black-clear-granite,shopify_js,,,
+sk-samba-og-bw,adidas-samba-og-black-white,Superkicks,https://www.superkicks.in/products/samba-og-core-black-cloud-white-gum-shoes-for-men,shopify_js,,,
+sk-nb-9060,nb-9060,Superkicks,https://www.superkicks.in/products/new-balance-9060-driftwood-brighten-grey,shopify_js,,,
+sk-gel-1130,asics-gel-1130,Superkicks,https://www.superkicks.in/products/asics-gel-1130-verdigris-pure-silver,shopify_js,,,
+vnv-nb-9060,nb-9060,VegNonVeg,https://www.vegnonveg.com/products/new-balance-9060-timberwolf,direct,,,us
+vnv-kayano-14,asics-gel-kayano-14,VegNonVeg,https://www.vegnonveg.com/products/asics-gel-kayano-14-concretepure-silver,direct,,,
+vnv-samba-jane,adidas-samba-jane,VegNonVeg,https://www.vegnonveg.com/products/adidas-originals-samba-jane-white,direct,,,
+cdc-nb-9060,nb-9060,Crepdog Crew,https://crepdogcrew.com/products/new-balance-9060-black-sea-salt,shopify_js,,,
